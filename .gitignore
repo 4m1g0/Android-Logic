@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+.cxx/
+build/
+local.properties
+*.apk
+.idea/
+__pycache__/
+native/python/dist/
+app/src/main/jniLibs/
+app/src/main/assets/python/

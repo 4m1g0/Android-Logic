@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoders_add">＋ Añadir decodificador</string>
+    <string name="decoders_detect">¿Qué es esto?</string>
+    <string name="decoders_starting">Arrancando los decodificadores…</string>
+    <string name="decoders_failed">No se han podido arrancar los decodificadores. Lo demás funciona.</string>
+    <string name="decoders_empty">Un decodificador convierte las señales en lo que dicen: texto UART, transferencias I²C, órdenes de flash SPI… Hay %1$d.</string>
+    <string name="decoders_next">Decodificará la próxima captura.</string>
+    <string name="decoders_nothing">No se ha encontrado nada. Revisa los canales, las opciones y la frecuencia de muestreo.</string>
+    <string name="decoders_items">%1$s elementos</string>
+    <string name="decoders_decoding">Decodificando… %1$d %%</string>
+    <string name="decoders_edit">Editar</string>
+    <string name="decoders_remove">Quitar</string>
+    <string name="decoders_remove_level">Quitar %1$s</string>
+    <string name="decoders_above">＋ Seguir decodificando…</string>
+    <string name="decoders_add_title">Añadir un decodificador</string>
+    <string name="decoders_cancel">Cancelar</string>
+    <string name="decoders_search">Buscar: uart, flash, temperature…</string>
+    <string name="decoders_needs">%1$s necesita la salida de otro decodificador (%2$s).</string>
+    <string name="decoders_no_match">Ningún decodificador coincide.</string>
+    <string name="decoders_on">sobre %1$s</string>
+    <string name="decoders_choose">elegir…</string>
+    <string name="decoders_levels">Nivel antes de la captura</string>
+    <string name="decoders_first_sample">como la primera muestra</string>
+    <string name="decoders_low">bajo</string>
+    <string name="decoders_high">alto</string>
+    <string name="decoders_ok">Aceptar</string>
+    <string name="decoders_detect_title">¿Qué hay en cada canal?</string>
+    <string name="decoders_visible">Solo lo que se ve en pantalla</string>
+    <string name="decoders_looking">Mirando las señales…</string>
+    <string name="decoders_sure">casi seguro</string>
+    <string name="decoders_likely">probable</string>
+    <string name="decoders_perhaps">quizá</string>
+    <string name="decoders_add_one">＋ Añadir</string>
+    <string name="decoders_added">Añadido</string>
+    <string name="decoders_unknown">No reconocido: %1$s</string>
+    <string name="decoders_unknown_channel">%1$s (%2$s cambios, el más corto %3$s)</string>
+    <string name="decoders_samples">%1$s muestras</string>
+    <string name="decoders_quiet">Sin actividad: %1$s</string>
+    <string name="decoders_no_change">Ningún canal cambia. Revisa los cables y la masa.</string>
+    <string name="decoders_guess">Es una suposición a partir de las señales: comprueba que los datos tienen sentido.</string>
+    <string name="decoders_close">Cerrar</string>
+    <string name="decoders_add_all">Añadir los %1$d</string>
+</resources>

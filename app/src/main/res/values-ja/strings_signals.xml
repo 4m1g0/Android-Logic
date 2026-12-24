@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signals_description">キャプチャの信号</string>
+    <string name="signals_samples">%1$s サンプル</string>
+    <string name="signals_high">High</string>
+    <string name="signals_low">Low</string>
+    <string name="signals_always_high">常に High</string>
+    <string name="signals_always_low">常に Low</string>
+    <string name="signals_from_start">開始前から</string>
+    <string name="signals_until_end">最後まで</string>
+    <string name="signals_period">周期  %1$s</string>
+    <string name="signals_duty">デューティ  %1$s %%</string>
+    <string name="signals_name">名前</string>
+    <string name="signals_colour">色</string>
+    <string name="signals_show">このチャンネルを表示</string>
+    <string name="signals_trigger">トリガー</string>
+    <string name="signals_trigger_none">なし</string>
+    <string name="signals_trigger_low">Low</string>
+    <string name="signals_trigger_high">High</string>
+    <string name="signals_trigger_rising">立ち上がり</string>
+    <string name="signals_trigger_falling">立ち下がり</string>
+    <string name="signals_trigger_any">両エッジ</string>
+    <string name="signals_ok">OK</string>
+    <string name="signals_cancel">キャンセル</string>
+</resources>

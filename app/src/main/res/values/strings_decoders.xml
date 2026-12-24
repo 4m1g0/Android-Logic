@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoders_add">＋ Add a decoder</string>
+    <string name="decoders_detect">What is this?</string>
+    <string name="decoders_starting">The decoders are starting…</string>
+    <string name="decoders_failed">The decoders could not be started. Everything else works.</string>
+    <string name="decoders_empty">A decoder turns the signals into what they say: UART text, I²C transfers, SPI flash commands… There are %1$d.</string>
+    <string name="decoders_next">It will decode the next capture.</string>
+    <string name="decoders_nothing">Nothing was found. Check the channels, the options and the sample rate.</string>
+    <string name="decoders_items">%1$s items</string>
+    <string name="decoders_decoding">Decoding… %1$d %%</string>
+    <string name="decoders_edit">Edit</string>
+    <string name="decoders_remove">Remove</string>
+    <string name="decoders_remove_level">Remove %1$s</string>
+    <string name="decoders_above">＋ Decode further…</string>
+    <string name="decoders_add_title">Add a decoder</string>
+    <string name="decoders_cancel">Cancel</string>
+    <string name="decoders_search">Search: uart, flash, temperature…</string>
+    <string name="decoders_needs">%1$s needs the output of another decoder (%2$s).</string>
+    <string name="decoders_no_match">No decoder matches.</string>
+    <string name="decoders_on">on %1$s</string>
+    <string name="decoders_choose">choose…</string>
+    <string name="decoders_levels">Level before the capture</string>
+    <string name="decoders_first_sample">as the first sample</string>
+    <string name="decoders_low">low</string>
+    <string name="decoders_high">high</string>
+    <string name="decoders_ok">OK</string>
+    <string name="decoders_detect_title">What is on each channel?</string>
+    <string name="decoders_visible">Only what is on the screen</string>
+    <string name="decoders_looking">Looking at the signals…</string>
+    <string name="decoders_sure">almost sure</string>
+    <string name="decoders_likely">likely</string>
+    <string name="decoders_perhaps">perhaps</string>
+    <string name="decoders_add_one">＋ Add</string>
+    <string name="decoders_added">Added</string>
+    <string name="decoders_unknown">Not recognized: %1$s</string>
+    <string name="decoders_unknown_channel">%1$s (%2$s changes, the shortest %3$s)</string>
+    <string name="decoders_samples">%1$s samples</string>
+    <string name="decoders_quiet">Without activity: %1$s</string>
+    <string name="decoders_no_change">No channel changes. Check the wires and the ground.</string>
+    <string name="decoders_guess">It is a guess from the signals: check that the data makes sense.</string>
+    <string name="decoders_close">Close</string>
+    <string name="decoders_add_all">Add the %1$d</string>
+</resources>

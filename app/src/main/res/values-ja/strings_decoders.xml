@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="decoders_add">＋ デコーダーを追加</string>
+    <string name="decoders_detect">これは何？</string>
+    <string name="decoders_starting">デコーダーを起動中…</string>
+    <string name="decoders_failed">デコーダーを起動できませんでした。他の機能は使えます。</string>
+    <string name="decoders_empty">デコーダーは信号を意味のある内容に変換します：UARTの文字、I²Cの転送、SPIフラッシュのコマンドなど。全%1$d種類。</string>
+    <string name="decoders_next">次のキャプチャをデコードします。</string>
+    <string name="decoders_nothing">何も見つかりません。チャンネル、オプション、サンプルレートを確認してください。</string>
+    <string name="decoders_items">%1$s件</string>
+    <string name="decoders_decoding">デコード中… %1$d %%</string>
+    <string name="decoders_edit">編集</string>
+    <string name="decoders_remove">削除</string>
+    <string name="decoders_remove_level">%1$sを削除</string>
+    <string name="decoders_above">＋ さらにデコード…</string>
+    <string name="decoders_add_title">デコーダーを追加</string>
+    <string name="decoders_cancel">キャンセル</string>
+    <string name="decoders_search">検索：uart, flash, temperature…</string>
+    <string name="decoders_needs">%1$sには別のデコーダーの出力（%2$s）が必要です。</string>
+    <string name="decoders_no_match">該当するデコーダーはありません。</string>
+    <string name="decoders_on">%1$sの上</string>
+    <string name="decoders_choose">選択…</string>
+    <string name="decoders_levels">キャプチャ前のレベル</string>
+    <string name="decoders_first_sample">最初のサンプルと同じ</string>
+    <string name="decoders_low">Low</string>
+    <string name="decoders_high">High</string>
+    <string name="decoders_ok">OK</string>
+    <string name="decoders_detect_title">各チャンネルの内容は？</string>
+    <string name="decoders_visible">画面の表示範囲のみ</string>
+    <string name="decoders_looking">信号を解析中…</string>
+    <string name="decoders_sure">ほぼ確実</string>
+    <string name="decoders_likely">可能性が高い</string>
+    <string name="decoders_perhaps">もしかすると</string>
+    <string name="decoders_add_one">＋ 追加</string>
+    <string name="decoders_added">追加済み</string>
+    <string name="decoders_unknown">認識できません：%1$s</string>
+    <string name="decoders_unknown_channel">%1$s（変化%2$s回、最短%3$s）</string>
+    <string name="decoders_samples">%1$sサンプル</string>
+    <string name="decoders_quiet">変化なし：%1$s</string>
+    <string name="decoders_no_change">どのチャンネルも変化しません。配線とグランドを確認してください。</string>
+    <string name="decoders_guess">信号からの推測です。データが妥当か確認してください。</string>
+    <string name="decoders_close">閉じる</string>
+    <string name="decoders_add_all">%1$d件を追加</string>
+</resources>

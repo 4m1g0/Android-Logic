@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_tab_name">キャプチャ %d</string>
+    <string name="app_busy">このタブはすでにキャプチャ中です。</string>
+    <string name="app_in_use">アナライザーはタブ「%s」が使用中です。</string>
+    <string name="app_not_connected">アナライザーが接続されていません。</string>
+    <string name="app_unsupported">%s は非公開のプロトコルを使うため、ここでは対応していません。使えるのはオリジナルの8チャンネル Saleae Logic と互換機だけです。</string>
+    <string name="app_bad_rate">このアナライザーはそのサンプリングレートに対応していません。</string>
+    <string name="app_trigger_error">トリガー: %s</string>
+    <string name="app_no_folder">キャプチャを書き込めませんでした。</string>
+    <string name="app_error">エラーが発生しました。</string>
+    <string name="app_python">プロトコルデコーダーを起動できませんでした。</string>
+    <string name="app_unknown_decoder">不明なデコーダー: %s</string>
+    <string name="app_cannot_stack">%1$s は %2$s の上に重ねられません。</string>
+    <string name="app_needs_below">%1$s は下に別のデコーダーが必要です（%2$s）。</string>
+    <string name="app_empty_decoder">デコーダーが空です。</string>
+    <string name="app_no_decoder">そのデコーダーはもうありません。</string>
+    <string name="app_still_decoding">まだデコード中です。終わってからもう一度お試しください。</string>
+    <string name="app_stop_first">保存する前にキャプチャを停止してください。</string>
+    <string name="app_all_hidden">すべてのチャンネルが非表示です。</string>
+    <string name="app_nothing">保存するものがありません。</string>
+    <string name="app_open_failed">ファイルを開けませんでした。</string>
+    <string name="app_save_failed">ファイルを保存できませんでした。</string>
+    <string name="app_permission">USB の権限がないとアナライザーは使えません。</string>
+    <string name="app_usb_open">アナライザーを開けませんでした。抜いてから差し直してください。</string>
+    <string name="app_no_answer">アナライザーが応答しません。抜いてから差し直してください。</string>
+    <string name="app_load_failed">ファームウェアを読み込めませんでした。</string>
+    <string name="app_not_back">ファームウェアの読み込み後、アナライザーが再接続されませんでした。差し直してもう一度お試しください。</string>
+    <string name="app_channel">キャプチャ</string>
+    <string name="app_capturing">キャプチャ中</string>
+    <string name="app_stop">停止</string>
+</resources>

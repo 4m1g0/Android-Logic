@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="signals_description">Señales de la captura</string>
+    <string name="signals_samples">%1$s muestras</string>
+    <string name="signals_high">Alto</string>
+    <string name="signals_low">Bajo</string>
+    <string name="signals_always_high">Siempre alto</string>
+    <string name="signals_always_low">Siempre bajo</string>
+    <string name="signals_from_start">desde antes del inicio</string>
+    <string name="signals_until_end">hasta el final</string>
+    <string name="signals_period">Periodo  %1$s</string>
+    <string name="signals_duty">Ciclo  %1$s %%</string>
+    <string name="signals_name">Nombre</string>
+    <string name="signals_colour">Color</string>
+    <string name="signals_show">Mostrar este canal</string>
+    <string name="signals_trigger">Disparo</string>
+    <string name="signals_trigger_none">Ninguno</string>
+    <string name="signals_trigger_low">Bajo</string>
+    <string name="signals_trigger_high">Alto</string>
+    <string name="signals_trigger_rising">Subida</string>
+    <string name="signals_trigger_falling">Bajada</string>
+    <string name="signals_trigger_any">Cualquier flanco</string>
+    <string name="signals_ok">Aceptar</string>
+    <string name="signals_cancel">Cancelar</string>
+</resources>

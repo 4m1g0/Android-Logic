@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <usb-device vendor-id="2341" product-id="14465" /> <!-- 0925:3881 Saleae Logic and compatible -->
+    <usb-device vendor-id="1204" product-id="34323" /> <!-- 04b4:8613 Cypress FX2 without firmware -->
+    <usb-device vendor-id="7504" product-id="24716" /> <!-- 1d50:608c sigrok FX2 LA, 8 channels -->
+    <usb-device vendor-id="7504" product-id="24717" /> <!-- 1d50:608d sigrok FX2 LA, 16 channels -->
+</resources>
