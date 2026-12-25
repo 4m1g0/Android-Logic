@@ -4,6 +4,8 @@ Native logic analyzer for Android with the **8-channel Saleae Logic** (the origi
 based on [web-logic](../web-logic). Kotlin and Compose for the interface, C++ for the USB, the samples and the analysis, and the 131 protocol decoders of
 [sigrok](https://sigrok.org), unmodified, in an embedded CPython.
 
+![A command to a SPI flash: decoded under the signals, and found in the table](docs/img/spi-flash.png)
+
 ## Status
 
 | Part | State |

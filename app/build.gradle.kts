@@ -19,6 +19,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }
+    buildTypes { release { signingConfig = signingConfigs.getByName("debug") } }
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")

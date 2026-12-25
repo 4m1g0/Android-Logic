@@ -103,6 +103,21 @@ class ScreensTest {
         picture("bytes")
     }
 
+    /** The two pictures of the README: a read of a SPI flash, in the signals and in the table. */
+    @Test fun picturesOfTheReadme() {
+        Lab.putDecoder(DecoderSetup("readme", listOf(Layer("spi", channels = mapOf("cs" to 3, "clk" to 4, "mosi" to 5, "miso" to 6)), Layer("spiflash"))))
+        capture()
+        wait { tab.decoders.size == 1 && tab.decoders[0].status.done }
+        panel("table")
+        ui.onNodeWithTag("table_search").performTextInput("read data")
+        InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)      // the keyboard
+        wait { ui.onAllNodes(hasText("Read data (", substring = true) and hasClickAction()).fetchSemanticsNodes(false).isNotEmpty() }
+        ui.onAllNodes(hasText("Command: Read data", substring = true) and hasClickAction()).onFirst().performClick()
+        picture("readme_table")
+        ui.onNodeWithTag("tab_table").performClick()                 // folds the panel
+        picture("readme_signals")
+    }
+
     @Test fun gesturesAndMeasures() {
         capture()
         val pane = ui.onNodeWithTag("signals")
