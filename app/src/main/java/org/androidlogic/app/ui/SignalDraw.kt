@@ -372,6 +372,10 @@ internal class SignalPainter(private val v: SignalView) {
         label.textAlign = Paint.Align.LEFT
         label.color = channel?.color?.toInt() ?: 0xFFB8C1CF.toInt()
         g.drawText(r.label, 6 * d, middle(r.y + r.height / 2, label), label)
+        if (channel != null) {
+            label.color = 0xFF8593A8.toInt()
+            g.drawText("✎", right - 11 * d, middle(r.y + r.height / 2, label), label)
+        }
     }
 
     private fun pulse(g: Canvas) {                      // arrows from one edge of the pulse to the other

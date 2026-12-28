@@ -1,6 +1,15 @@
 package org.androidlogic.app.ui
 
 import androidx.activity.compose.LocalActivity
+import kotlin.math.abs
+import org.json.JSONObject
+import org.json.JSONArray
+import org.androidlogic.app.PythonState
+import org.androidlogic.app.Native
+import org.androidlogic.app.Device
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.material3.Button
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,6 +84,9 @@ import org.androidlogic.app.Viewport
 import org.androidlogic.app.rateText
 import org.androidlogic.app.timeText
 
+private const val MOST_LOOKED = 200_000_000L        // samples; counting the changes of more would take too long
+private const val FIRST_ITEMS = 40                   // decoded items that the first zoom shows: a few bytes, readable on a phone
+
 private val PANELS = listOf(
     "tab_decoders" to R.string.main_panel_decoders, "tab_table" to R.string.main_panel_table, "tab_bytes" to R.string.main_panel_bytes,
     "tab_measure" to R.string.main_panel_measure, "tab_compare" to R.string.main_panel_compare,
@@ -123,15 +135,58 @@ fun MainScreen(onUsb: () -> Unit) = MaterialTheme(colorScheme = Colors) {
 private fun Workspace(state: LabState, tab: Tab, view: Viewport, onUsb: () -> Unit) {
     var open by rememberSaveable { mutableStateOf(true) }
     var panel by rememberSaveable { mutableStateOf(0) }
-    var share by rememberSaveable { mutableFloatStateOf(0.45f) }    // of the height, upright
+    var share by rememberSaveable { mutableFloatStateOf(0.38f) }    // of the height, upright
     var side by rememberSaveable { mutableFloatStateOf(340f) }      // dp, lying
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val density = LocalDensity.current.density
     LaunchedEffect(open, panel, tab.id) { if (!open || panel != 4) view.ghost = null }
+    val context = LocalContext.current
+    var hidden by remember { mutableStateOf(GuidePrefs.hidden(context)) }
+    var asked by rememberSaveable(tab.id) { mutableStateOf(false) }          // a panel was asked for although the guide was there
+    var detecting by remember(tab.id) { mutableStateOf(false) }
+    val cap = tab.cap
+    val finished = cap != null && !tab.running && cap.count > 0 && (cap.state == CapState.DONE || cap.state == CapState.FAILED)
+    // an empty tab gives the whole room to the start guide
+    val guiding = !hidden && !tab.running && !tab.busy && (cap == null || cap.count == 0L)
+    val shown = open && !(guiding && !asked)
     val select = { i: Int ->
-        open = !(open && panel == i)
+        open = !(shown && panel == i)
+        asked = true
         panel = i
     }
+    // what never changes is left out of the drawing, unless nothing changes at all
+    LaunchedEffect(cap?.handle, finished, view) {
+        view.quiet = emptySet()
+        if (cap == null || !finished || cap.count > MOST_LOOKED) return@LaunchedEffect
+        val used = tab.decoders.flatMap { it.setup.stack[0].channels.values } + tab.channels.filter { it.trigger.isNotEmpty() }.map { it.index }
+        val still = withContext(Dispatchers.IO) {
+            val r = JSONArray(String(Native.stats(cap.handle, 0, cap.count, tab.channels.size)))
+            (0 until r.length()).filter { r.getJSONObject(it).let { s -> s.getLong("rising") + s.getLong("falling") == 0L } }
+        }
+        if (still.size < tab.channels.count { it.on }) view.quiet = still.toSet() - used.toSet()
+    }
+    // a decoder added from what was found: its panel, and then its first data on the screen
+    val wanted = view.found
+    LaunchedEffect(wanted) {
+        if (wanted == null) return@LaunchedEffect
+        open = true
+        asked = true
+        panel = wanted.second
+    }
+    val added = wanted?.let { w -> tab.decoders.firstOrNull { it.setup.id == w.first } }
+    LaunchedEffect(added?.handle, added?.status?.done) {
+        if (added == null || added.handle == 0L || !added.status.done) return@LaunchedEffect
+        val span = withContext(Dispatchers.IO) {
+            val query = JSONObject().put("rows", JSONObject.NULL).put("text", "").put("from", 0).put("to", -1).put("skip", JSONArray()).toString()
+            val items = JSONObject(String(Native.decodeTable(added.handle, query, 0, FIRST_ITEMS, -1.0))).getJSONArray("items")
+            if (items.length() == 0) null
+            else items.getJSONArray(0).getLong(0) to (0 until items.length()).maxOf { items.getJSONArray(it).getLong(1) }
+        }
+        if (span != null) view.goTo((span.first + span.second) / 2, maxOf(1L, span.second - span.first) * 1.1)
+        view.reveal = added.setup.id
+        view.found = null
+    }
+    if (detecting) DetectDialog(tab, view, Lab.catalogue) { detecting = false }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // the keyboard takes height away: it must not turn the layout into the lying one, which would drop the field being written
@@ -139,14 +194,20 @@ private fun Workspace(state: LabState, tab: Tab, view: Viewport, onUsb: () -> Un
         val wide = maxWidth > maxHeight + keyboard || maxWidth >= 600.dp
         val height: Dp = maxHeight
         val width: Dp = maxWidth
+        val signals: @Composable (Modifier) -> Unit = { m ->
+            Signals(state, tab, view, m, guiding, finished && state.python == PythonState.READY, onUsb, onDetect = { detecting = true }) {
+                GuidePrefs.hide(context, true)
+                hidden = true
+            }
+        }
         Column(Modifier.fillMaxSize()) {
             if (!(wide && typing)) {                                // lying with the keyboard there is only room for the fields
                 Tabs(state)
                 CaptureBar(tab, view, onUsb)
             }
             if (wide) Row(Modifier.weight(1f).fillMaxWidth()) {
-                Signals(state, tab, view, Modifier.weight(1f).fillMaxHeight())
-                if (open) {
+                signals(Modifier.weight(1f).fillMaxHeight())
+                if (shown) {
                     Grip(Orientation.Horizontal) { side = (side - it / density).coerceIn(240f, maxOf(240f, width.value * 0.65f)) }
                     Column(Modifier.width(side.coerceAtMost(maxOf(240f, width.value * 0.65f)).dp).fillMaxHeight()) {
                         PanelTabs(panel, true, select)
@@ -157,15 +218,15 @@ private fun Workspace(state: LabState, tab: Tab, view: Viewport, onUsb: () -> Un
                 }
             } else Column(Modifier.weight(1f).fillMaxWidth()) {
                 // with the keyboard the panel takes the place of the signals, so that the field stays in sight
-                val all = typing && open
-                Signals(state, tab, view, if (all) Modifier.height(0.dp).fillMaxWidth() else Modifier.weight(1f).fillMaxWidth())
-                if (open && !all) Grip(Orientation.Vertical) {
+                val all = typing && shown
+                signals(if (all) Modifier.height(0.dp).fillMaxWidth() else Modifier.weight(1f).fillMaxWidth())
+                if (shown && !all) Grip(Orientation.Vertical) {
                     share -= it / density / height.value
                     if (share < 0.12f) open = false
                     share = share.coerceIn(0.2f, 0.75f)
                 }
-                PanelTabs(panel, open, select)
-                if (open) PanelBody(panel, tab, view, if (all) Modifier.weight(1f).fillMaxWidth() else Modifier.height(height * share).fillMaxWidth())
+                PanelTabs(panel, shown, select)
+                if (shown) PanelBody(panel, tab, view, if (all) Modifier.weight(1f).fillMaxWidth() else Modifier.height(height * share).fillMaxWidth())
             }
         }
     }
@@ -212,11 +273,15 @@ private fun PanelBody(panel: Int, tab: Tab, view: Viewport, modifier: Modifier) 
 
 /** The signals, with what is going on over them and the size of the capture below. */
 @Composable
-private fun Signals(state: LabState, tab: Tab, view: Viewport, modifier: Modifier) = Column(modifier.clipToBounds()) {
+private fun Signals(
+    state: LabState, tab: Tab, view: Viewport, modifier: Modifier, guiding: Boolean, finished: Boolean, onUsb: () -> Unit, onDetect: () -> Unit, onHideGuide: () -> Unit,
+) = Column(modifier.clipToBounds()) {
     val cap = tab.cap
     val unsupported = state.unsupported?.let { stringResource(R.string.main_unsupported, it) }
     val note = cap?.message?.ifEmpty { null } ?: unsupported
+    var refused by rememberSaveable(tab.id) { mutableStateOf("") }        // the capture that the user did not want looked at
     if (note != null) Text(note, Modifier.fillMaxWidth().background(Colors.surface).padding(8.dp, 4.dp), color = Warn, fontSize = 12.sp)
+    if (finished && cap != null && tab.decoders.isEmpty() && refused != cap.folder) FindBar(onDetect) { refused = cap.folder }
     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
         key(tab.id) { SignalPane(tab, view, Modifier.fillMaxSize()) }
         val blank = when {
@@ -224,19 +289,49 @@ private fun Signals(state: LabState, tab: Tab, view: Viewport, modifier: Modifie
             cap?.state == CapState.WAITING -> stringResource(R.string.main_waiting) to
                 tab.waits + " · " + stringResource(R.string.main_watched, timeText(cap.seen.toDouble() / maxOf(1L, cap.rate)))
             cap?.state == CapState.STARTING && tab.running -> stringResource(R.string.main_preparing) to ""
-            (cap == null || cap.count == 0L) && !tab.running -> stringResource(R.string.main_ready) to stringResource(R.string.main_ready_hint)
+            (cap == null || cap.count == 0L) && !tab.running && !guiding -> stringResource(R.string.main_ready) to stringResource(R.string.main_ready_hint)
             else -> null
         }
         if (blank != null) Column(Modifier.background(Colors.surface.copy(alpha = 0.85f)).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(blank.first, fontSize = 17.sp)
             if (blank.second.isNotEmpty()) Text(blank.second, color = Dim, fontSize = 13.sp, textAlign = TextAlign.Center)
         }
+        if (guiding) StartCard(
+            onCapture = {
+                // the analyzer if there is one; without it, what to do is said by looking for it
+                if (state.connected != null) Lab.setSetup { it.copy(device = Device.FX2) }
+                if (state.connected != null || tab.setup.device == Device.DEMO) Lab.run() else onUsb()
+            },
+            onExample = { tryExample(tab) }, onHide = onHideGuide,
+        )
+        if (finished && cap != null) Lost(tab, view, Modifier.align(Alignment.BottomCenter).padding(12.dp))
     }
     if (cap != null && cap.count > 0) {
         val time = if (cap.rate > 0) timeText(cap.count.toDouble() / cap.rate) + " @ " + rateText(cap.rate.toDouble(), "S/s") else "? S/s"
         val more = if (tab.running) " · " + stringResource(R.string.main_capturing) else ""
-        Text(stringResource(R.string.main_status, countText(cap.count), time) + more, Modifier.padding(horizontal = 8.dp), Dim, fontSize = 11.sp, maxLines = 1)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.main_status, countText(cap.count), time) + more, Modifier.weight(1f), Dim, fontSize = 11.sp, maxLines = 2)
+            if (view.quiet.isNotEmpty()) Tool(if (view.showAll) stringResource(R.string.guide_hide_quiet) else stringResource(R.string.guide_show_all, view.quiet.size),
+                Modifier.testTag("show_all")) { view.showAll = !view.showAll }
+        }
     }
+}
+
+/** When not a single change of what is drawn is in sight: a way back to the nearest one. */
+@Composable
+private fun Lost(tab: Tab, view: Viewport, modifier: Modifier) {
+    val cap = tab.cap ?: return
+    if (view.spp <= 0 || cap.count <= 0) return
+    val channels = tab.channels.filter { it.on && (view.showAll || it.index !in view.quiet) }
+    val edges = LongArray(4)
+    val from = view.start.toLong().coerceIn(0, cap.count - 1)
+    val seen = channels.any { Native.edges(cap.handle, it.index, from, edges) >= 0 && edges[2] >= 0 && edges[2] < view.end }
+    if (seen) return
+    val middle = (view.start + view.spp * view.width / 2).toLong().coerceIn(0, cap.count - 1)
+    val nearest = channels.flatMap {
+        if (Native.edges(cap.handle, it.index, middle, edges) < 0) emptyList() else listOf(edges[1], edges[2])
+    }.filter { it >= 0 }.minByOrNull { abs(it - middle) } ?: return
+    Button({ view.goTo(nearest) }, modifier.testTag("take_me")) { Text(stringResource(R.string.guide_take_me)) }
 }
 
 // ---- tabs of captures
@@ -247,6 +342,7 @@ private fun Tabs(state: LabState) {
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     var closing by rememberSaveable { mutableStateOf<String?>(null) }
     var settings by rememberSaveable { mutableStateOf(false) }
+    var help by rememberSaveable { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
             for (t in state.tabs) {
@@ -264,6 +360,8 @@ private fun Tabs(state: LabState) {
             val add = stringResource(R.string.main_tab_new)
             TextButton({ Lab.newTab() }, Modifier.semantics { contentDescription = add }) { Text("＋", fontSize = 18.sp) }
         }
+        val about = stringResource(R.string.guide_help)
+        TextButton({ help = true }, Modifier.testTag("help_button").named(about)) { Text("?", fontSize = 18.sp) }
         val label = stringResource(R.string.main_settings)
         TextButton({ settings = true }, Modifier.semantics { contentDescription = label }) { Text("⚙", fontSize = 18.sp) }
     }
@@ -296,6 +394,7 @@ private fun Tabs(state: LabState) {
         )
     }
     if (settings) Settings { settings = false }
+    if (help) HelpDialog(state.tab) { help = false }
 }
 
 @Composable

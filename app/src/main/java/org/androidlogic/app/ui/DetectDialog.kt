@@ -11,6 +11,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import org.androidlogic.app.rateText
+import org.androidlogic.app.Device
+import org.androidlogic.app.FX2_RATES
+import org.androidlogic.app.DEMO_RATES
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -44,6 +50,9 @@ import org.androidlogic.app.Viewport
 import org.androidlogic.app.timeText
 import org.json.JSONArray
 import org.json.JSONObject
+
+/** What the note of the detection (native/core/detect.cpp) says when the sample rate is too low. */
+private const val TOO_SHORT = "fewer than 3 samples"
 
 private class Finding(val name: String, val conf: Double, val channels: Map<String, Int>, val stack: List<Layer>, val why: String, val preview: String, val note: String)
 private class Unknown(val channel: Int, val edges: Long, val shortest: Long?)
@@ -107,12 +116,20 @@ internal fun DetectDialog(tab: Tab, view: Viewport, catalogue: Map<String, Decod
     }
 
     fun there(f: Finding) = tab.decoders.any { x -> x.setup.stack[0].let { it.id == f.stack[0].id && it.channels == f.stack[0].channels } }
-    fun add(f: Finding) {
-        Lab.putDecoder(DecoderSetup(newDecoderId(), f.stack))
+    /** "TX (D0)", or for several lines "SCL = D1, SDA = D2". */
+    fun where(f: Finding): String {
+        val one = f.channels.values.singleOrNull()
+        if (one != null) return if (name(one) == "D$one") "D$one" else "${name(one)} (D$one)"
+        return f.channels.entries.joinToString(", ") { (k, i) -> "${k.uppercase()} = D$i" }
+    }
+    fun add(f: Finding): String {
+        val id = newDecoderId()
+        Lab.putDecoder(DecoderSetup(id, f.stack))
         for ((k, i) in f.channels) if (channels.getOrNull(i)?.name == "D$i" && k != "data") {
             val given = when (k) { "can_rx" -> "CAN"; "owr" -> "1-Wire"; else -> k.uppercase() }
             Lab.setChannel(i) { it.copy(name = given) }
         }
+        return id
     }
 
     val r = result
@@ -131,21 +148,42 @@ internal fun DetectDialog(tab: Tab, view: Viewport, catalogue: Map<String, Decod
                 }
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (r.error.isNotEmpty()) item { Text(r.error, color = Warn) }
+                    if (r.error.isEmpty() && r.found.isEmpty() && r.unknown.isEmpty()) item {
+                        Text(stringResource(R.string.guide_quiet), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.guide_quiet_why))
+                    }
+                    // said first: it puts the rest in doubt
+                    val short = r.notes.firstOrNull { TOO_SHORT in it }
+                    if (short != null) item {
+                        Text(stringResource(R.string.guide_slow, short.substringBefore(':')), color = Warn)
+                        val rates = if (tab.setup.device == Device.DEMO) DEMO_RATES else FX2_RATES
+                        val faster = rates.firstOrNull { it >= cap.rate * 2 }
+                        // only for a capture of this tab's settings: a file says nothing of what can be captured
+                        if (faster == null) Text(stringResource(R.string.guide_fastest), color = Dim)
+                        else if (cap.rate == tab.setup.rate) OutlinedButton({
+                            Lab.setSetup { it.at(faster) }
+                            if (tab.markers.isEmpty() || tab.saved) Lab.run()
+                            onDismiss()
+                        }, Modifier.testTag("faster")) { Text(stringResource(R.string.guide_faster, rateText(faster.toDouble(), "S/s"))) }
+                    }
                     items(r.found) { f ->
                         val added = there(f)
                         Card(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(f.name, style = MaterialTheme.typography.titleMedium)
+                                        val uart = f.stack[0].takeIf { it.id == "uart" }
+                                        Text(if (uart != null) stringResource(R.string.guide_looks_baud, f.name, (uart.options["baudrate"] as? Number)?.toInt() ?: 115200, where(f))
+                                            else stringResource(R.string.guide_looks, f.name, where(f)), style = MaterialTheme.typography.titleMedium)
                                         val sure = stringResource(if (f.conf >= 0.9) R.string.decoders_sure else if (f.conf >= 0.7) R.string.decoders_likely else R.string.decoders_perhaps)
                                         Text("$sure · ${Math.round(f.conf * 100)} %", color = if (f.conf >= 0.7) Good else Warn)
                                     }
-                                    Button({ add(f) }, enabled = !added) { Text(stringResource(if (added) R.string.decoders_added else R.string.decoders_add_one)) }
+                                    Button({
+                                        // the result comes into view: the bytes of a serial line, the table for the rest
+                                        view.found = add(f) to if (f.stack[0].id == "uart") 2 else 1
+                                        onDismiss()
+                                    }, Modifier.testTag("add_" + f.stack[0].id), enabled = !added) { Text(stringResource(if (added) R.string.decoders_added else R.string.decoders_add_one)) }
                                 }
-                                Text(f.channels.entries.joinToString("  ·  ") { (k, i) ->
-                                    if (k in listOf("data", "can_rx", "rx", "din", "ir", "owr") || k.uppercase() == name(i).uppercase()) name(i) else "${k.uppercase()} = ${name(i)}"
-                                })
                                 Text(f.why, color = Dim)
                                 if (f.preview.isNotEmpty()) Text(f.preview, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
                                 if (f.note.isNotEmpty()) Text(f.note, color = Warn)
@@ -160,9 +198,8 @@ internal fun DetectDialog(tab: Tab, view: Viewport, catalogue: Map<String, Decod
                         }
                         Text(stringResource(R.string.decoders_unknown, list.joinToString(", ")), color = Dim)
                     }
-                    if (r.quiet.isNotEmpty()) item { Text(stringResource(R.string.decoders_quiet, r.quiet.joinToString(", ") { name(it) }), color = Dim) }
-                    items(r.notes) { Text(it, color = Warn) }
-                    if (r.error.isEmpty() && r.found.isEmpty() && r.unknown.isEmpty()) item { Text(stringResource(R.string.decoders_no_change)) }
+                    if (r.quiet.isNotEmpty() && (r.found.isNotEmpty() || r.unknown.isNotEmpty())) item { Text(stringResource(R.string.decoders_quiet, r.quiet.joinToString(", ") { name(it) }), color = Dim) }
+                    items(r.notes.filter { TOO_SHORT !in it }) { Text(it, color = Warn) }
                 }
                 if (r.found.isNotEmpty()) Text(stringResource(R.string.decoders_guess), color = Dim, style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

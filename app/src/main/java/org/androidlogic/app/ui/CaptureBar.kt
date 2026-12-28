@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -59,67 +61,116 @@ import org.androidlogic.app.timeText
 
 private val LENGTHS = listOf(0.001, 0.01, 0.1, 0.5, 1.0, 5.0, 10.0, 30.0, 60.0)
 
-/** Run/stop, analyzer, rate, length, trigger, part before it, repeat; and the menu with the files. */
+/** Run/stop and when to start; analyzer, rate and length; repeat, zoom and the menus. In words what the next capture will do. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CaptureBar(tab: Tab, view: Viewport, onUsb: () -> Unit) {
     val state by Lab.state.collectAsStateWithLifecycle()
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
-        if (maxWidth >= 700.dp) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-            Actions(tab, Modifier.widthIn(max = 180.dp))
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+        val wide = maxWidth >= 700.dp
+        val words = !wide || maxWidth >= 900.dp
+        if (wide) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+            Run(tab, Modifier)
+            Trigger(tab, Modifier.widthIn(max = 160.dp))
             Choices(state, tab, onUsb, Modifier.weight(1f))
+            Repeat(tab, words, Modifier)
             Zoom(tab, view)
-            Extras(tab, view)
-        } else Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-                Actions(tab, Modifier.weight(1f))
+            Extras(tab, view, words, Modifier)
+        } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+                Run(tab, Modifier.weight(1f))
+                Trigger(tab, Modifier.weight(1f))
+            }
+            Choices(state, tab, onUsb, Modifier.fillMaxWidth())
+            // wraps on a narrow screen, so that no word is cut
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Repeat(tab, words, Modifier)
                 Zoom(tab, view)
+                Extras(tab, view, words, Modifier)
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-                Choices(state, tab, onUsb, Modifier.weight(1f))
-                Extras(tab, view)
-            }
+        }
+    }
+    // before the first capture only: afterwards the room is for the signals, and the presets stay in the menu of the length
+    if (!tab.running && !tab.busy && (tab.cap?.count ?: 0) == 0L) Summary(tab)
+}
+
+private class Preset(val name: Int, val what: Int, val rate: Long, val seconds: Int, val millis: Int = 0) {
+    val limit get() = rate * seconds + rate * millis / 1000
+}
+/** All three rates exist in the analyzers and in the demo, and none is one that phones cannot keep up with. */
+private val PRESETS = listOf(
+    Preset(R.string.guide_preset_fast, R.string.guide_preset_fast_for, 12_000_000, 0, 100),
+    Preset(R.string.guide_preset_normal, R.string.guide_preset_normal_for, 4_000_000, 1),
+    Preset(R.string.guide_preset_long, R.string.guide_preset_long_for, 500_000, 30),
+)
+
+/** How long the next capture lasts and when it stops, with the ready-made settings next to it. */
+@Composable
+private fun Summary(tab: Tab) {
+    val s = tab.setup
+    var open by remember { mutableStateOf(false) }
+    val length = lengthText(s.limit, s.rate)
+    val text = when {
+        tab.waits.isNotEmpty() -> stringResource(R.string.guide_records_wait, tab.waits, length)
+        s.limit == 0L -> stringResource(R.string.guide_records_forever)
+        s.loop -> stringResource(R.string.guide_records_loop, length)
+        else -> stringResource(R.string.guide_records, length)
+    }
+    Row(Modifier.fillMaxWidth().padding(8.dp, 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Text(text, Modifier.weight(1f), Dim, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Box {
+            val now = PRESETS.firstOrNull { it.rate == s.rate && it.limit == s.limit }
+            Tool(stringResource(now?.name ?: R.string.guide_preset_custom) + " ▾", Modifier.testTag("preset")) { open = true }
+            DropdownMenu(open, { open = false }) { PresetItems(s) { open = false } }
         }
     }
 }
 
+/** The ready-made settings, each with what it is for and its exact values. */
+@Composable
+private fun PresetItems(s: Setup, onPick: () -> Unit) {
+    for (p in PRESETS) DropdownMenuItem({
+        Column(Modifier.padding(vertical = 4.dp)) {
+            Text(stringResource(p.name) + " · " + rateText(p.rate.toDouble(), "S/s") + " · " + lengthText(p.limit, p.rate),
+                color = if (p.rate == s.rate && p.limit == s.limit) Accent else Colors.onSurface)
+            Text(stringResource(p.what), color = Dim, fontSize = 12.sp)
+        }
+    }, {
+        onPick()
+        Lab.setSetup { it.copy(rate = p.rate, limit = p.limit) }
+    })
+}
+
+/** A button that shows a symbol or a short word still says its whole name to who cannot see it. */
+internal fun Modifier.named(name: String) = semantics { contentDescription = name }
+
 /** A small button: the bar has to fit on a narrow phone. */
 @Composable
-internal fun Tool(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, on: Boolean = false, color: Color = Color.Unspecified, onClick: () -> Unit) {
+internal fun Tool(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, on: Boolean = false, color: Color = Color.Unspecified, filled: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier.heightIn(min = 38.dp).widthIn(min = 34.dp).border(1.dp, if (on) Accent else Line, RoundedCornerShape(8.dp))
-            .background(if (on) Accent.copy(alpha = 0.2f) else Color.Transparent, RoundedCornerShape(8.dp))
+            .background(if (filled && enabled) color else if (on) Accent.copy(alpha = 0.2f) else Color.Transparent, RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = if (!enabled) Dim.copy(alpha = 0.5f) else if (color != Color.Unspecified) color else Colors.onSurface, fontSize = 13.sp,
+        Text(text, color = if (!enabled) Dim.copy(alpha = 0.5f) else if (filled) Colors.onPrimary else if (color != Color.Unspecified) color else Colors.onSurface, fontSize = 13.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
 }
 
-/** Run, repeat and trigger. */
+/** The primary action: the only filled button. */
 @Composable
-private fun RowScope.Actions(tab: Tab, triggerSize: Modifier) {
+private fun Run(tab: Tab, modifier: Modifier) {
     val state by Lab.state.collectAsStateWithLifecycle()
-    var trigger by rememberSaveable { mutableStateOf(false) }
     var replace by rememberSaveable { mutableStateOf(false) }
-    val s = tab.setup
-    val able = tab.running || !tab.busy && (s.device == Device.DEMO || state.connected != null)
-    Tool(if (tab.running) "■ " + stringResource(R.string.main_stop) else "▶ " + stringResource(R.string.main_run), Modifier.testTag("run").widthIn(min = 84.dp),
-        able, color = if (tab.running) Bad else Good) {
+    val able = tab.running || !tab.busy && (tab.setup.device == Device.DEMO || state.connected != null)
+    Tool(if (tab.running) "■ " + stringResource(R.string.main_stop) else "▶ " + stringResource(R.string.main_run), modifier.testTag("run").widthIn(min = 96.dp),
+        able, color = if (tab.running) Bad else Good, filled = true) {
         // a new capture takes the place of the one before: one that was not saved and has markers is worth a question
         if (tab.running) Lab.stop()
         else if ((tab.cap?.count ?: 0) > 0 && tab.markers.isNotEmpty() && !tab.saved) replace = true
         else Lab.run()
     }
-    val repeat = stringResource(R.string.main_repeat)
-    Tool("↻", Modifier.semantics { contentDescription = repeat }, on = s.loop) {
-        Lab.setSetup { it.copy(loop = !s.loop) }
-        if (s.loop && tab.running) Lab.stop()
-    }
-    Tool(tab.waits.ifEmpty { stringResource(R.string.main_trigger) }, triggerSize.testTag("trigger"), !tab.running, tab.waits.isNotEmpty()) {
-        trigger = true
-    }
-    if (trigger) TriggerDialog(tab) { trigger = false }
     if (replace) AlertDialog(
         onDismissRequest = { replace = false },
         confirmButton = {
@@ -142,6 +193,23 @@ private fun RowScope.Actions(tab: Tab, triggerSize: Modifier) {
 }
 
 @Composable
+private fun Trigger(tab: Tab, modifier: Modifier) {
+    var trigger by rememberSaveable { mutableStateOf(false) }
+    Tool(tab.waits.ifEmpty { stringResource(R.string.guide_start_when) }, modifier.testTag("trigger"), !tab.running, tab.waits.isNotEmpty()) { trigger = true }
+    if (trigger) TriggerDialog(tab) { trigger = false }
+}
+
+@Composable
+private fun Repeat(tab: Tab, words: Boolean, modifier: Modifier) {
+    val s = tab.setup
+    val repeat = stringResource(R.string.main_repeat)
+    Tool(if (words) stringResource(R.string.guide_repeat_word) else "↻", modifier.named(repeat), on = s.loop) {
+        Lab.setSetup { it.copy(loop = !s.loop) }
+        if (s.loop && tab.running) Lab.stop()
+    }
+}
+
+@Composable
 private fun Zoom(tab: Tab, view: Viewport) {
     val count = tab.cap?.count ?: 0
     fun zoom(factor: Double) {
@@ -159,7 +227,7 @@ private fun Zoom(tab: Tab, view: Viewport) {
 }
 
 /** The same time at another rate. */
-private fun Setup.at(rate: Long) = copy(rate = rate, limit = if (limit == 0L) 0 else maxOf(1, (limit.toDouble() / this.rate * rate).roundToLong()))
+internal fun Setup.at(rate: Long) = copy(rate = rate, limit = if (limit == 0L) 0 else maxOf(1, (limit.toDouble() / this.rate * rate).roundToLong()))
 
 @Composable
 private fun Choices(state: LabState, tab: Tab, onUsb: () -> Unit, modifier: Modifier) {
@@ -205,6 +273,8 @@ private fun Choices(state: LabState, tab: Tab, onUsb: () -> Unit, modifier: Modi
         Box {
             Tool(lengthText(s.limit, s.rate) + " ▾", Modifier.testTag("length"), !tab.running) { lengths = true }
             DropdownMenu(lengths, { lengths = false }) {
+                PresetItems(s) { lengths = false }
+                HorizontalDivider()
                 for (t in LENGTHS + 0.0) DropdownMenuItem({ Text(lengthText((t * s.rate).roundToLong(), s.rate)) }, {
                     lengths = false
                     Lab.setSetup { it.copy(limit = (t * it.rate).roundToLong()) }
@@ -220,7 +290,7 @@ private fun Choices(state: LabState, tab: Tab, onUsb: () -> Unit, modifier: Modi
 }
 
 @Composable
-private fun lengthText(n: Long, rate: Long) = when {
+internal fun lengthText(n: Long, rate: Long) = when {
     n == 0L -> stringResource(R.string.main_until_stopped)
     n >= 60 * rate && n % (60 * rate) == 0L -> "${n / rate / 60} min"
     else -> timeText(n.toDouble() / rate)
@@ -259,11 +329,11 @@ private fun LengthDialog(s: Setup, onClose: () -> Unit) {
 
 /** The files, and what is less used. */
 @Composable
-private fun Extras(tab: Tab, view: Viewport) {
+private fun Extras(tab: Tab, view: Viewport, words: Boolean, modifier: Modifier) {
     var more by rememberSaveable { mutableStateOf(false) }
-    FileMenu(tab, view)
+    FileMenu(tab, view, words, modifier)
     val label = stringResource(R.string.main_more)
-    Tool("⋮", Modifier.semantics { contentDescription = label }) { more = true }
+    Tool(if (words) stringResource(R.string.guide_more_word) else "⋮", modifier.named(label)) { more = true }
     if (!more) return
     var pre by remember { mutableStateOf((tab.setup.pre * 100).roundToInt().toFloat()) }
     AlertDialog(

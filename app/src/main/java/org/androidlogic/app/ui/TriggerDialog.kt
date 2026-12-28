@@ -3,6 +3,7 @@ package org.androidlogic.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -99,6 +100,7 @@ private fun defaults(tab: Tab): Map<String, Fields> {
 }
 
 /** Levels and edges of the channels, pulses, and UART, I2C and SPI triggers. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TriggerDialog(tab: Tab, onClose: () -> Unit) {
     var type by remember { mutableStateOf(tab.setup.trigger?.optString("type") ?: "pins") }
@@ -108,6 +110,12 @@ fun TriggerDialog(tab: Tab, onClose: () -> Unit) {
     var checking by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val widthUnit = stringResource(R.string.main_width_unit)
+    // the simple cases: nothing, one edge of one channel, or a byte of a serial line
+    var advanced by remember {
+        val set = tab.channels.map { it.trigger }.filter { it.isNotEmpty() }
+        val now = tab.setup.trigger
+        mutableStateOf(if (now == null) set.size > 1 || set.any { it == "0" || it == "1" } else now.optString("type") != "uart" || now.optString("match") == "error")
+    }
 
     fun use() {
         if (type == "pins") {
@@ -147,28 +155,64 @@ fun TriggerDialog(tab: Tab, onClose: () -> Unit) {
         onDismissRequest = onClose,
         confirmButton = { TextButton(::use, enabled = !checking) { Text(stringResource(R.string.main_use)) } },
         dismissButton = { TextButton(onClose) { Text(stringResource(R.string.main_cancel)) } },
-        title = { Text(stringResource(R.string.main_wait_title)) },
+        title = { Text(stringResource(R.string.guide_start_when)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val kinds = listOf("pins" to stringResource(R.string.main_pins), "pulse" to stringResource(R.string.main_pulse_tab), "uart" to "UART", "i2c" to "I²C", "spi" to "SPI")
-                    for ((k, name) in kinds) FilterChip(type == k, {
-                        type = k
-                        error = ""
-                    }, { Text(name) })
-                }
+                if (!advanced) Simple(tab, type, pins, v.getValue("uart"), { error = "" }) { t, p -> type = t; pins = p }
+                TextButton({ advanced = !advanced }) { Text((if (advanced) "▾ " else "▸ ") + stringResource(R.string.guide_advanced)) }
                 if (error.isNotEmpty()) Text(error, color = Warn, fontSize = 13.sp)
-                when (type) {
-                    "pins" -> Pins(tab, pins) { i, k -> pins = pins + (i to k) }
-                    "pulse" -> Pulse(tab, v.getValue(type))
-                    "uart" -> Uart(tab, v.getValue(type))
-                    "i2c" -> I2c(tab, v.getValue(type))
-                    "spi" -> Spi(tab, v.getValue(type))
+                if (advanced) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val kinds = listOf("pins" to stringResource(R.string.main_pins), "pulse" to stringResource(R.string.main_pulse_tab), "uart" to "UART", "i2c" to "I²C", "spi" to "SPI")
+                        for ((k, name) in kinds) FilterChip(type == k, {
+                            type = k
+                            error = ""
+                        }, { Text(name) })
+                    }
+                    when (type) {
+                        "pins" -> Pins(tab, pins) { i, k -> pins = pins + (i to k) }
+                        "pulse" -> Pulse(tab, v.getValue(type))
+                        "uart" -> Uart(tab, v.getValue(type))
+                        "i2c" -> I2c(tab, v.getValue(type))
+                        "spi" -> Spi(tab, v.getValue(type))
+                    }
                 }
                 Text(stringResource(R.string.main_before, (tab.setup.pre * 100).roundToInt()), color = Dim, fontSize = 12.sp)
             }
         },
     )
+}
+
+/** The cases that most people want, without the vocabulary of the rest. It fills the same fields as the others. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Simple(tab: Tab, type: String, pins: Map<Int, String>, uart: Fields, changed: () -> Unit, set: (String, Map<Int, String>) -> Unit) {
+    val none = pins.mapValues { "" }
+    val pin = pins.entries.firstOrNull { it.value.isNotEmpty() }
+    val kind = if (type == "uart") "byte" else if (type == "pins") pin?.value.orEmpty() else ""
+    var channel by remember { mutableStateOf(if (type == "uart") uart["ch"] as Int else pin?.key ?: tab.channels.firstOrNull { it.on }?.index ?: 0) }
+    fun choose(k: String, ch: Int) {
+        channel = ch
+        changed()
+        if (k == "byte") {
+            uart["ch"] = ch
+            uart["match"] = if (uart.text("data").isBlank()) "any" else "data"
+            set("uart", pins)
+        } else set("pins", if (k.isEmpty()) none else none + (ch to k))
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((k, name) in listOf("" to R.string.guide_now, "r" to R.string.guide_up, "f" to R.string.guide_down, "e" to R.string.guide_change, "byte" to R.string.guide_byte))
+            FilterChip(kind == k, { choose(k, channel) }, { Text(stringResource(name)) })
+    }
+    if (kind.isEmpty()) return
+    val options = tab.channels.filter { it.on }.map { it.index to if (it.name == "D${it.index}") it.name else "${it.name} (D${it.index})" }
+    Choice(stringResource(R.string.main_channel), channel, options) { choose(kind, it) }
+    if (kind == "byte") {
+        OutlinedTextField(uart.text("data"), { uart["data"] = it; uart["match"] = if (it.isBlank()) "any" else "data" }, Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.main_bytes)) }, placeholder = { Text(stringResource(R.string.guide_byte_hint)) }, singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false))
+        Field(stringResource(R.string.main_baud), uart, "baud", KeyboardType.Number)
+    }
 }
 
 @Composable

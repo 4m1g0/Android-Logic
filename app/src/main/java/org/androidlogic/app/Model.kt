@@ -70,6 +70,13 @@ class Viewport {
     /** The other capture of a comparison, drawn dotted: handle, and samples to add to this one's to get the other's. */
     var ghost by mutableStateOf<Pair<Long, Long>?>(null)
     val end get() = start + spp * width
+    /** Channels without a single change: not drawn until [showAll]. */
+    var quiet by mutableStateOf(emptySet<Int>())
+    var showAll by mutableStateOf(false)
+    /** A decoder that was just added from what was found, and the panel that shows its result. */
+    var found by mutableStateOf<Pair<String, Int>?>(null)
+    /** The decoder whose rows the signals have to scroll to. */
+    var reveal by mutableStateOf<String?>(null)
 
     fun fit(count: Long) { if (count > 0) { spp = count.toDouble() / width; start = 0.0 } }
     /** Puts a sample in the middle; with [span], this many samples are seen. */

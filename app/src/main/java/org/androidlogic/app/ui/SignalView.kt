@@ -53,7 +53,7 @@ internal class SignalView(context: Context) : View(context) {
     var view = Viewport()
         private set
     val density = resources.displayMetrics.density
-    val labelWidth = 52 * density
+    val labelWidth = 62 * density
     val rulerHeight = 40 * density
     var rows: List<SignalRow> = emptyList()
         private set
@@ -101,9 +101,26 @@ internal class SignalView(context: Context) : View(context) {
             annotations = null
             clearTips()
         }
-        if (changed) layoutRows()
+        val hide = if (view.showAll) emptySet() else view.quiet
+        if (changed || hide != hidden) {
+            hidden = hide
+            layoutRows()
+        }
+        reveal()
         follow()
         changed()
+    }
+
+    private var hidden = emptySet<Int>()                // the quiet channels that are left out
+
+    private fun reveal() {
+        val id = view.reveal ?: return
+        val run = tab?.decoders?.firstOrNull { it.setup.id == id }?.handle ?: return
+        val row = rows.firstOrNull { it.run == run && it.channel == null } ?: return
+        if (height <= 0) return
+        memo.top = row.y
+        scrollDown(0f)
+        view.reveal = null
     }
 
     private fun follow() {
@@ -137,9 +154,11 @@ internal class SignalView(context: Context) : View(context) {
         var y = 0f
         val space = labelWidth - 8 * density
         fun short(s: String) = TextUtils.ellipsize(s, painter.label, space, TextUtils.TruncateAt.END).toString()
-        for (c in t.channels) if (c.on) {
+        for (c in t.channels) if (c.on && c.index !in hidden) {
             val h = 46 * density
-            out += SignalRow(y, h, c, short(c.name), c.name)
+            // room for the pencil that says that the name can be changed
+            val name = TextUtils.ellipsize(c.name, painter.label, space - 12 * density, TextUtils.TruncateAt.END).toString()
+            out += SignalRow(y, h, c, name, c.name)
             y += h
         }
         val catalogue = Lab.catalogue

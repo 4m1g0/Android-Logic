@@ -29,8 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import java.io.File
@@ -80,7 +78,7 @@ private suspend fun share(context: Context, name: String, a: Long?, b: Long?) {
 
 /** Open, save, export: the document pickers of Android and the options of each format. */
 @Composable
-fun FileMenu(tab: Tab, view: Viewport) {
+fun FileMenu(tab: Tab, view: Viewport, words: Boolean = false, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf(false) }
@@ -108,8 +106,8 @@ fun FileMenu(tab: Tab, view: Viewport) {
     }
 
     val label = stringResource(R.string.main_files)
-    Box {
-        Tool("📁", Modifier.semantics { contentDescription = label }) { open = true }
+    Box(modifier) {
+        Tool(if (words) stringResource(R.string.guide_files_word) else "📁", Modifier.named(label)) { open = true }
         DropdownMenu(open, { open = false }) {
             val ready = (tab.cap?.count ?: 0) > 0 && !tab.running
             val a = view.cursorA

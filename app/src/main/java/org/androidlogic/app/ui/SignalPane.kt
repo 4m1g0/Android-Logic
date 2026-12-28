@@ -50,7 +50,7 @@ fun SignalPane(tab: Tab, view: Viewport, modifier: androidx.compose.ui.Modifier 
     Box(modifier.testTag("signals").semantics { contentDescription = description }.clipToBounds()) {
         AndroidView(factory = ::SignalView, modifier = Modifier.fillMaxSize(), update = {
             // read here so that what other panels change is drawn
-            view.start; view.spp; view.cursorA; view.cursorB; view.ghost; view.follow
+            view.start; view.spp; view.cursorA; view.cursorB; view.ghost; view.follow; view.quiet; view.showAll; view.reveal
             it.onChannel = { index -> editing = index }
             it.show(tab, view)
         })

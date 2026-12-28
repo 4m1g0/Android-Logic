@@ -20,6 +20,12 @@ The Saleae Logic 4, Logic 8, Logic Pro 8 and Pro 16 have a closed protocol and d
 
 The analyzer has no firmware of its own: the application loads it, the analyzer disconnects and comes back as a new device, and Android may ask for the permission twice.
 
+## First steps
+
+An empty tab shows three steps (connect, capture, understand) and **Try with an example**, which captures from the demo signals. After a capture without decoders a bar
+offers to find out what the signals are; **Add** on a result adds its decoder and shows the decoded data. The **?** button keeps the steps, a short glossary and the gestures.
+From the empty screen to decoded text: three taps (example, find out, add).
+
 ## Build
 
 Needs JDK 21, and the Android SDK with `platforms;android-37.2`, `build-tools;37.0.0`, `ndk;29.0.14206865` and `cmake;4.1.2`.
@@ -58,6 +64,8 @@ adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.
 adb shell am instrument -w org.androidlogic.app.test/androidx.test.runner.AndroidJUnitRunner
 adb exec-out run-as org.androidlogic.app tar -C files -cf - test | tar -xf -      # a picture of each step, in test/
 ```
+
+`GuideTest` goes the same way as a beginner (upright and lying down) and leaves its pictures in `files/screens`.
 
 ## Structure
 
