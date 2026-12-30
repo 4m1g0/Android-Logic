@@ -9,3 +9,7 @@ __pycache__/
 native/python/dist/
 app/src/main/jniLibs/
 app/src/main/assets/python/
+*.aab
+*.p12
+*.jks
+*.keystore
