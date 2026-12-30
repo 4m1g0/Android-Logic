@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(androidlogic C CXX)
+project(lizardlogic C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS OFF)            # as in the tests on the PC
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -25,8 +25,8 @@ set_target_properties(python PROPERTIES IMPORTED_LOCATION ${PY}/lib/libpython3.1
 
 # Optimised in debug builds too: at -O0 it would not keep up with the analyzer.
 file(GLOB CORE CONFIGURE_DEPENDS ${NATIVE}/core/*.cpp)
-add_library(androidlogic SHARED ${CORE} jni.cpp)
-target_include_directories(androidlogic PRIVATE ${NATIVE}/core)
-target_compile_options(androidlogic PRIVATE -O3 -Wall -Wextra)
-target_link_libraries(androidlogic PRIVATE usb miniz python log)
-target_link_options(androidlogic PRIVATE -Wl,-z,max-page-size=16384)
+add_library(lizardlogic SHARED ${CORE} jni.cpp)
+target_include_directories(lizardlogic PRIVATE ${NATIVE}/core)
+target_compile_options(lizardlogic PRIVATE -O3 -Wall -Wextra)
+target_link_libraries(lizardlogic PRIVATE usb miniz python log)
+target_link_options(lizardlogic PRIVATE -Wl,-z,max-page-size=16384)

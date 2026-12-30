@@ -126,5 +126,5 @@
     <string name="main_rate_csv">Empty: taken from the times of the file.</string>
     <string name="main_channels">Channels</string>
     <string name="main_open_button">Open</string>
-    <string name="main_licence_text" translatable="false">Android-logic: GPL-3.0-or-later\nsigrok (libsigrokdecode, fx2lafw): GPL\nlibusb: LGPL-2.1-or-later\nCPython: PSF\nminiz: MIT</string>
+    <string name="main_licence_text" translatable="false">Lizard Logic: GPL-3.0-or-later\nsigrok (libsigrokdecode, fx2lafw): GPL\nlibusb: LGPL-2.1-or-later\nCPython: PSF\nminiz: MIT</string>
 </resources>

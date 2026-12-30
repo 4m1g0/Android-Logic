@@ -1,4 +1,4 @@
-# Android-logic
+# Lizard Logic
 
 Native logic analyzer for Android with the **8-channel Saleae Logic** (the original one, USB `0925:3881`) and the many compatible analyzers with a Cypress FX2 chip,
 based on [web-logic](../web-logic). Kotlin and Compose for the interface, C++ for the USB, the samples and the analysis, and the 131 protocol decoders of
@@ -36,7 +36,7 @@ export JAVA_HOME=~/Android/jdk            # local.properties: sdk.dir=<path of t
 ./gradlew :app:assembleDebug              # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug builds can be driven from adb: see `app/src/debug/java/org/androidlogic/app/DebugReceiver.kt`.
+Debug builds can be driven from adb: see `app/src/debug/java/org/lizardapps/logic/DebugReceiver.kt`.
 
 ## Tests, on the PC
 
@@ -61,8 +61,8 @@ which uninstalls the application at the end, with its data. On Xiaomi phones the
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-adb shell am instrument -w org.androidlogic.app.test/androidx.test.runner.AndroidJUnitRunner
-adb exec-out run-as org.androidlogic.app tar -C files -cf - test | tar -xf -      # a picture of each step, in test/
+adb shell am instrument -w org.lizardapps.logic.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as org.lizardapps.logic tar -C files -cf - test | tar -xf -      # a picture of each step, in test/
 ```
 
 `GuideTest` goes the same way as a beginner (upright and lying down) and leaves its pictures in `files/screens`.

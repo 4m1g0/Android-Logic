@@ -171,7 +171,7 @@ jlong addCapture(std::shared_ptr<la::Capture> c) {
 
 }  // namespace
 
-#define JNI(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_androidlogic_app_Native_##name
+#define JNI(ret, name) extern "C" JNIEXPORT ret JNICALL Java_org_lizardapps_logic_Native_##name
 
 // ---- captures
 JNI(jlong, captureCreate)(JNIEnv* env, jobject, jstring folder) {

@@ -4,14 +4,14 @@ plugins {
 }
 
 android {
-    namespace = "org.androidlogic.app"
+    namespace = "org.lizardapps.logic"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     buildToolsVersion = "37.0.0"
     ndkVersion = "29.0.14206865"
     defaultConfig {
-        applicationId = "org.androidlogic.app"
+        applicationId = "org.lizardapps.logic"
         minSdk = 29
         targetSdk = 36
         versionCode = 2
