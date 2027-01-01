@@ -17,6 +17,7 @@ import android.widget.OverScroller
 import org.lizardapps.logic.Channel
 import org.lizardapps.logic.Lab
 import org.lizardapps.logic.Marker
+import org.lizardapps.logic.rowOrder
 import org.lizardapps.logic.Native
 import org.lizardapps.logic.R
 import org.lizardapps.logic.Tab
@@ -154,15 +155,18 @@ internal class SignalView(context: Context) : View(context) {
         var y = 0f
         val space = labelWidth - 8 * density
         fun short(s: String) = TextUtils.ellipsize(s, painter.label, space, TextUtils.TruncateAt.END).toString()
-        for (c in t.channels) if (c.on && c.index !in hidden) {
-            val h = 46 * density
-            // room for the pencil that says that the name can be changed
-            val name = TextUtils.ellipsize(c.name, painter.label, space - 12 * density, TextUtils.TruncateAt.END).toString()
-            out += SignalRow(y, h, c, name, c.name)
-            y += h
-        }
         val catalogue = Lab.catalogue
-        for (d in t.decoders) {
+        for (key in rowOrder(t)) {
+            if (key.startsWith("c")) {
+                val c = t.channels.firstOrNull { "c${it.index}" == key && it.index !in hidden } ?: continue
+                val h = 46 * density
+                // room for the pencil that says that the name can be changed
+                val name = TextUtils.ellipsize(c.name, painter.label, space - 12 * density, TextUtils.TruncateAt.END).toString()
+                out += SignalRow(y, h, c, name, c.name)
+                y += h
+                continue
+            }
+            val d = t.decoders.firstOrNull { "d${it.setup.id}" == key } ?: continue
             val names = d.setup.stack.joinToString(" › ") { catalogue[it.id]?.name ?: it.id }
             val list = d.setup.stack.flatMapIndexed { i, layer -> catalogue[layer.id]?.rows.orEmpty().mapIndexed { j, r -> Triple("$i.$j", r.name, layer.id) } }
                 .filter { it.first !in d.setup.hidden }

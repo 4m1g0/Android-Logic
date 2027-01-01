@@ -1,6 +1,6 @@
 """WaitEngine against srd.Engine of web-logic, step by step, with random signals and conditions and odd block sizes.
 
-    ../web-logic/.venv/bin/python native/tests/engine_check.py [cases [first seed]]
+    ../Lizard-Logic/.venv/bin/python native/tests/engine_check.py [cases [first seed]]
 """
 import random
 import sys
@@ -10,7 +10,7 @@ import conformance                                           # builds _srd and p
 import _srd
 import numpy as np
 
-sys.path.append(str(conformance.ROOT.parent / "web-logic"))
+sys.path.append(str(conformance.ROOT.parent / "Lizard-Logic"))
 from weblogic import srd as original                         # noqa: E402
 
 BLOCKS = (1, 2, 3, 5, 7, 8, 9, 15, 17, 31, 64, 65, 127, 1001, 4099, 1 << 20)

@@ -22,4 +22,6 @@
     <string name="signals_trigger_any">Cualquier flanco</string>
     <string name="signals_ok">Aceptar</string>
     <string name="signals_cancel">Cancelar</string>
+    <string name="signals_move_up">Subir</string>
+    <string name="signals_move_down">Bajar</string>
 </resources>

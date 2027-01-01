@@ -9,7 +9,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True                                     # web-logic is read only
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT.parent / "web-logic"))
+sys.path.insert(0, str(ROOT.parent / "Lizard-Logic"))
 from weblogic import demo  # noqa: E402
 
 out = ROOT / "build" / "host"

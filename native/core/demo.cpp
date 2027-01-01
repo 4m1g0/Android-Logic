@@ -81,7 +81,7 @@ std::vector<uint8_t> demoPattern(int64_t rate) {
         const int raw = static_cast<int>(temp * 2) << 7;
         i2c(scl, sda, base + 0.004, 0x48, true, {static_cast<uint8_t>(raw >> 8), static_cast<uint8_t>(raw)});
         const double t = spi(cs, clk, mosi, miso, base + 0.008, std::string("\x9f\0\0\0", 4), std::string("\0\xc2\x20\x15", 4));
-        const std::string text = "web-logic demo page " + std::to_string(i);
+        const std::string text = "Lizard Logic demo page " + std::to_string(i);
         spi(cs, clk, mosi, miso, t + 20e-6, std::string{3, 0, static_cast<char>(i), 0} + std::string(text.size(), '\0'), std::string(4, '\0') + text);
     }
     const int n = static_cast<int>(std::llrint(kPeriod * 1000));

@@ -22,4 +22,6 @@
     <string name="signals_trigger_any">両エッジ</string>
     <string name="signals_ok">OK</string>
     <string name="signals_cancel">キャンセル</string>
+    <string name="signals_move_up">上へ</string>
+    <string name="signals_move_down">下へ</string>
 </resources>

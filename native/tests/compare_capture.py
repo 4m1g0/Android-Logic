@@ -1,6 +1,6 @@
 """native/core/capture.cpp against weblogic/capture.py: the same samples and operations, the same columns, edges and statistics.
 
-Run with the interpreter of web-logic (numpy): ../web-logic/.venv/bin/python native/tests/compare_capture.py [seed]
+Run with the interpreter of web-logic (numpy): ../Lizard-Logic/.venv/bin/python native/tests/compare_capture.py [seed]
 """
 import json
 import subprocess
@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True                                  # web-logic is read only
-sys.path.insert(0, str(ROOT.parent / "web-logic"))
+sys.path.insert(0, str(ROOT.parent / "Lizard-Logic"))
 from weblogic.capture import DONE, Capture, Writer              # noqa: E402
 
 BUILD = ROOT / "build/host/capture"

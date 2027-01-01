@@ -841,7 +841,7 @@ void saveFile(const Capture& cap, const std::string& path, const std::string& fm
         const int64_t tick = ns ? 1000000000 : 1000000000000;
         const auto time = [&](int64_t t) { return std::to_string(static_cast<int64_t>(static_cast<__int128>(t - a) * tick / rate)); };
         File out(path, "wb");
-        out.print(std::string("$version web-logic $end\n$timescale 1 ") + (ns ? "ns" : "ps") + " $end\n$scope module logic $end\n");
+        out.print(std::string("$version Lizard Logic $end\n$timescale 1 ") + (ns ? "ns" : "ps") + " $end\n$scope module logic $end\n");
         for (size_t i = 0; i < clean.size(); ++i) out.print(std::string("$var wire 1 ") + static_cast<char>(33 + i) + " " + clean[i].name + " $end\n");
         out.print("$upscope $end\n$enddefinitions $end\n");
         bool first = true;

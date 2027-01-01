@@ -22,4 +22,6 @@
     <string name="signals_trigger_any">Any edge</string>
     <string name="signals_ok">OK</string>
     <string name="signals_cancel">Cancel</string>
+    <string name="signals_move_up">Move up</string>
+    <string name="signals_move_down">Move down</string>
 </resources>

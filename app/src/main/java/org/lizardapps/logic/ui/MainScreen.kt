@@ -310,11 +310,18 @@ private fun Signals(
         val time = if (cap.rate > 0) timeText(cap.count.toDouble() / cap.rate) + " @ " + rateText(cap.rate.toDouble(), "S/s") else "? S/s"
         val more = if (tab.running) " · " + stringResource(R.string.main_capturing) else ""
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.main_status, countText(cap.count), time) + more, Modifier.weight(1f), Dim, fontSize = 11.sp, maxLines = 2)
+            Text(stringResource(R.string.main_status, countText(cap.count), time) + " · " + sizeText(cap.count * cap.unit) + more, Modifier.weight(1f), Dim, fontSize = 11.sp, maxLines = 2)
             if (view.quiet.isNotEmpty()) Tool(if (view.showAll) stringResource(R.string.guide_hide_quiet) else stringResource(R.string.guide_show_all, view.quiet.size),
                 Modifier.testTag("show_all")) { view.showAll = !view.showAll }
         }
     }
+}
+
+/** Space that the samples take, as web-logic writes it. */
+private fun sizeText(bytes: Long) = when {
+    bytes >= 1_000_000_000 -> String.format(java.util.Locale.ROOT, "%.1f GB", bytes / 1e9)
+    bytes >= 1_000_000 -> "${Math.round(bytes / 1e6)} MB"
+    else -> "${(bytes + 999) / 1000} kB"
 }
 
 /** When not a single change of what is drawn is in sight: a way back to the nearest one. */

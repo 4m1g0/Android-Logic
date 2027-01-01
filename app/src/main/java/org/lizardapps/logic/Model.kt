@@ -48,8 +48,22 @@ data class CapInfo(val handle: Long, val folder: String, val count: Long = 0, va
 data class Tab(
     val id: String, val name: String, val channels: List<Channel> = List(8) { Channel(it) }, val setup: Setup = Setup(), val decoders: List<DecoderRun> = emptyList(),
     val cap: CapInfo? = null, val running: Boolean = false, val busy: Boolean = false, val saved: Boolean = true, val markers: List<Marker> = emptyList(), val waits: String = "",
+    /** Order of the rows, as "c<channel>" and "d<decoder id>"; see [rowOrder]. */
+    val order: List<String> = emptyList(),
 )
 data class Marker(val sample: Long, val name: String)
+
+/** The rows from top to bottom, as web-logic places them: what is not in the saved order goes at the end, a decoder below the last channel it uses. */
+fun rowOrder(tab: Tab): List<String> {
+    val keys = tab.channels.filter { it.on }.map { "c${it.index}" } + tab.decoders.map { "d${it.setup.id}" }
+    val order = tab.order.filter { it in keys }.distinct().toMutableList()
+    for (key in keys) if (key !in order) {
+        val used = tab.decoders.firstOrNull { "d${it.setup.id}" == key }?.setup?.stack?.get(0)?.channels?.values.orEmpty()
+        val last = used.maxOfOrNull { order.indexOf("c$it") } ?: -1
+        if (last >= 0) order.add(last + 1, key) else order.add(key)
+    }
+    return order
+}
 
 /** connected: name of the analyzer that is plugged in; unsupported: a Saleae that does not work here */
 data class LabState(val tabs: List<Tab> = emptyList(), val current: String = "", val connected: String? = null, val unsupported: String? = null, val python: PythonState = PythonState.STARTING) {

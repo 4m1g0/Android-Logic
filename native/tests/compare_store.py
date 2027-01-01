@@ -1,5 +1,5 @@
 """DecodeStore and compare of the native core against weblogic/decode.py, server.py and compare.py, with the same random input.
-Run with the Python of web-logic:  ../web-logic/.venv/bin/python native/tests/compare_store.py"""
+Run with the Python of web-logic:  ../Lizard-Logic/.venv/bin/python native/tests/compare_store.py"""
 import asyncio
 import json
 import random
@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-WEB = ROOT.parent / "web-logic"
+WEB = ROOT.parent / "Lizard-Logic"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(WEB), str(WEB / "tests")]
 

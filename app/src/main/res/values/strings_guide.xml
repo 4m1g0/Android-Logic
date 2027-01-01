@@ -55,4 +55,5 @@
     <string name="guide_show_all">Show all (%1$d without changes)</string>
     <string name="guide_hide_quiet">Hide channels without changes</string>
     <string name="guide_take_me">Take me to the signal</string>
+    <string name="guide_quiet_hidden">• The signal is on a hidden channel, which is not looked at: %1$s.</string>
 </resources>

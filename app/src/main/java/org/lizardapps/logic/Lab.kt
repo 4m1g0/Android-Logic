@@ -166,6 +166,17 @@ object Lab {
         store(tab.id)
     }
 
+    /** Moves the row of a channel one place up (-1) or down (1). */
+    fun moveChannel(index: Int, by: Int) = current { tab ->
+        val order = rowOrder(tab).toMutableList()
+        val from = order.indexOf("c$index")
+        val to = from + by
+        if (from < 0 || to !in order.indices) return@current
+        order.add(to, order.removeAt(from))
+        update(tab.id) { it.copy(order = order) }
+        store(tab.id)
+    }
+
     fun setMarkers(markers: List<Marker>) = current { tab ->
         update(tab.id) { it.copy(markers = markers) }
         store(tab.id)
@@ -551,7 +562,7 @@ object Lab {
         val runs = decoders.map { decoder(handle, it) }
         update(id) {
             withWaits(it.copy(name = name.substringBeforeLast('.'), channels = channels, decoders = runs, cap = cap, busy = false, saved = true,
-                markers = markers(setup?.optJSONObject("ui"))))
+                markers = markers(setup?.optJSONObject("ui")), order = order(setup?.optJSONObject("ui"))))
         }
         store(id)
         wake()
@@ -565,7 +576,7 @@ object Lab {
         if (on.isEmpty()) return@current tell(R.string.app_all_hidden)
         val part = a != null || b != null
         val setup = JSONObject().put("channels", channelsJson(tab.channels)).put("decoders", decodersJson(tab.decoders))
-            .put("ui", if (part) JSONObject() else uiJson(tab.markers))
+            .put("ui", if (part) JSONObject() else uiJson(tab))
         val spec = JSONObject().put("format", format).put("channels", JSONArray(on.map { JSONArray().put(it.index).put(it.name) }))
             .put("a", a ?: 0).put("b", b ?: cap.count).put("setup", setup).put("every", every).toString()
         write(uri, {
@@ -641,7 +652,7 @@ object Lab {
         val setup = JSONObject().put("device", s.device.name.lowercase()).put("rate", s.rate).put("limit", s.limit).put("pre", s.pre).put("loop", s.loop)
             .put("trigger", s.trigger ?: JSONObject.NULL)
         val j = JSONObject().put("name", tab.name).put("created", extras[id]?.created ?: 0).put("channels", channelsJson(tab.channels)).put("setup", setup)
-            .put("decoders", decodersJson(tab.decoders)).put("ui", uiJson(tab.markers)).put("saved", tab.saved).put("cap", tab.cap?.folder ?: JSONObject.NULL)
+            .put("decoders", decodersJson(tab.decoders)).put("ui", uiJson(tab)).put("saved", tab.saved).put("cap", tab.cap?.folder ?: JSONObject.NULL)
         try {
             val tmp = File(folder(id), "session.tmp")
             tmp.writeText(j.toString())
@@ -693,7 +704,7 @@ object Lab {
         // captures that were replaced or did not finish
         dir.listFiles()?.filter { it.name.startsWith("cap-") && it.name != cap?.folder }?.forEach { it.deleteRecursively() }
         val decoders = list(j.optJSONArray("decoders"), ::decoderSetup).map { DecoderRun(it) }
-        val tab = Tab(dir.name, j.getString("name"), channels, setup, decoders, cap, saved = j.optBoolean("saved", true), markers = markers(j.optJSONObject("ui")))
+        val tab = Tab(dir.name, j.getString("name"), channels, setup, decoders, cap, saved = j.optBoolean("saved", true), markers = markers(j.optJSONObject("ui")), order = order(j.optJSONObject("ui")))
         extras[dir.name] = Extra(j.optLong("created"))
         _state.value = _state.value.let { it.copy(tabs = it.tabs + withWaits(tab)) }
     }
@@ -713,7 +724,9 @@ private fun channelsJson(channels: List<Channel>) = JSONArray(channels.map {
     JSONObject().put("i", it.index).put("name", it.name).put("color", "#%06x".format(it.color and 0xFFFFFF)).put("on", it.on).put("trig", it.trigger)
 })
 
-private fun uiJson(markers: List<Marker>) = JSONObject().put("markers", JSONArray(markers.map { JSONObject().put("s", it.sample).put("name", it.name) }))
+private fun uiJson(tab: Tab) = JSONObject().put("markers", JSONArray(tab.markers.map { JSONObject().put("s", it.sample).put("name", it.name) }))
+    .put("order", JSONArray(tab.order))
+private fun order(ui: JSONObject?) = ui?.optJSONArray("order")?.let { a -> List(a.length()) { a.optString(it) } }.orEmpty()
 private fun markers(ui: JSONObject?) = list(ui?.optJSONArray("markers")) { Marker(it.getLong("s"), it.optString("name")) }
 
 private fun stackJson(stack: List<Layer>) = JSONArray(stack.map {

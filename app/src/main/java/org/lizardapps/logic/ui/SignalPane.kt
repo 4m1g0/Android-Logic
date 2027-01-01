@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -83,6 +84,11 @@ private fun ChannelDialog(channel: Channel, onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Switch(on, { on = it })
                     Text(stringResource(R.string.signals_show))
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // at once, without closing: one place for each tap
+                    OutlinedButton({ Lab.moveChannel(channel.index, -1) }, enabled = channel.on) { Text("↑ " + stringResource(R.string.signals_move_up)) }
+                    OutlinedButton({ Lab.moveChannel(channel.index, 1) }, enabled = channel.on) { Text("↓ " + stringResource(R.string.signals_move_down)) }
                 }
                 Text(stringResource(R.string.signals_trigger))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

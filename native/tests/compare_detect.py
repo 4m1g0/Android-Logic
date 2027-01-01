@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True                                  # the original is read only
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT.parent / "web-logic"), str(ROOT.parent / "web-logic/tests")]
+sys.path[:0] = [str(ROOT.parent / "Lizard-Logic"), str(ROOT.parent / "Lizard-Logic/tests")]
 
 import numpy as np  # noqa: E402
 

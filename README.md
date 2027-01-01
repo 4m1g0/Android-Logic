@@ -1,7 +1,7 @@
 # Lizard Logic
 
 Native logic analyzer for Android with the **8-channel Saleae Logic** (the original one, USB `0925:3881`) and the many compatible analyzers with a Cypress FX2 chip,
-based on [web-logic](../web-logic). Kotlin and Compose for the interface, C++ for the USB, the samples and the analysis, and the 131 protocol decoders of
+based on [Lizard Logic for the web](https://github.com/4m1g0/Lizard-Logic). Kotlin and Compose for the interface, C++ for the USB, the samples and the analysis, and the 131 protocol decoders of
 [sigrok](https://sigrok.org), unmodified, in an embedded CPython.
 
 ![A command to a SPI flash: decoded under the signals, and found in the table](docs/img/spi-flash.png)
@@ -15,7 +15,7 @@ based on [web-logic](../web-logic). Kotlin and Compose for the interface, C++ fo
 | Interface: gestures, cursors, panels, triggers, comparison, menus | Screen tests pass on the same phone, with the demo signals |
 | FX2 analyzer | **Tested only against an imitation of the USB library** (`native/tests/fx2_test.cpp`), never with a real one |
 
-Not included from web-logic: the MCP server for assistants. `ir_irmp` does not work (it needs a native library that is not included).
+Not included from the web version: the MCP server for assistants. `ir_irmp` does not work (it needs a native library that is not included).
 The Saleae Logic 4, Logic 8, Logic Pro 8 and Pro 16 have a closed protocol and do not work.
 
 The analyzer has no firmware of its own: the application loads it, the analyzer disconnects and comes back as a new device, and Android may ask for the permission twice.
@@ -40,7 +40,7 @@ Debug builds can be driven from adb: see `app/src/debug/java/org/lizardapps/logi
 
 ## Tests, on the PC
 
-With the Python of web-logic (`PY=../web-logic/.venv/bin/python`):
+With the Python of Lizard Logic for the web (`PY=../Lizard-Logic/.venv/bin/python`):
 
 ```bash
 for t in capture trigger demo files store detect; do $PY native/tests/compare_$t.py; done
@@ -72,7 +72,7 @@ adb exec-out run-as org.lizardapps.logic tar -C files -cf - test | tar -xf -    
 ```
 native/core/           plain C++17, also built on the PC: capture, triggers, FX2, files, detection, comparison, decoder engine
 native/python/         srd.py (what the decoders see), the decoders, and fetch.py
-native/tests/          tests, most of them comparisons with web-logic
+native/tests/          tests, most of them comparisons with the web version
 native/third_party/    libusb, miniz and the fx2lafw firmware
 app/src/main/cpp/      JNI
 app/src/main/java/     Lab (owner of the tabs), Analyzer (USB), CaptureService, ui/
@@ -83,4 +83,4 @@ interpreter, so several at once take turns. Decoders of your own go in the folde
 
 ## Licence
 
-GPL-3.0-or-later (see `LICENSE`), like web-logic. The licences of the libraries are in `native/third_party/README.md`.
+GPL-3.0-or-later (see `LICENSE`), like the web version. The licences of the libraries are in `native/third_party/README.md`.

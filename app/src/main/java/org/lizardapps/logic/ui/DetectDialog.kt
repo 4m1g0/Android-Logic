@@ -151,13 +151,19 @@ internal fun DetectDialog(tab: Tab, view: Viewport, catalogue: Map<String, Decod
                     if (r.error.isEmpty() && r.found.isEmpty() && r.unknown.isEmpty()) item {
                         Text(stringResource(R.string.guide_quiet), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.guide_quiet_why))
+                        val off = channels.filter { !it.on }
+                        if (off.isNotEmpty()) Text(stringResource(R.string.guide_quiet_hidden, off.joinToString(", ") { it.name }))
                     }
                     // said first: it puts the rest in doubt
                     val short = r.notes.firstOrNull { TOO_SHORT in it }
-                    if (short != null) item {
-                        Text(stringResource(R.string.guide_slow, short.substringBefore(':')), color = Warn)
+                    // also a line that was not recognized and whose pulses last only a few samples
+                    val tiny = r.unknown.filter { (it.shortest ?: 4) < 4 }.minByOrNull { it.shortest ?: 4 }
+                    if (short != null || tiny != null) item {
+                        Text(stringResource(R.string.guide_slow, short?.substringBefore(':') ?: name(tiny!!.channel)), color = Warn)
                         val rates = if (tab.setup.device == Device.DEMO) DEMO_RATES else FX2_RATES
-                        val faster = rates.firstOrNull { it >= cap.rate * 2 }
+                        // ten samples for the shortest pulse that was seen, as web-logic asks for
+                        val want = tiny?.shortest?.let { cap.rate * 10 / maxOf(1L, it) } ?: (cap.rate * 2)
+                        val faster = rates.firstOrNull { it >= want } ?: rates.last().takeIf { it > cap.rate }
                         // only for a capture of this tab's settings: a file says nothing of what can be captured
                         if (faster == null) Text(stringResource(R.string.guide_fastest), color = Dim)
                         else if (cap.rate == tab.setup.rate) OutlinedButton({
