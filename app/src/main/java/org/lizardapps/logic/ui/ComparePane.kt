@@ -101,7 +101,7 @@ fun ComparePane(tab: Tab, view: Viewport) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Labelled(stringResource(R.string.panels_with)) { PaneChooser(others.map { it.id to it.name }, other.id) { c.other = it } }
+                Labelled(stringResource(R.string.panels_with)) { PaneChooser(others.map { it.id to it.name }, other.id, Modifier.testTag("compare_with")) { c.other = it } }
                 Labelled(stringResource(R.string.panels_align)) {
                     PaneChooser(listOf("trigger" to stringResource(R.string.panels_align_trigger), "activity" to stringResource(R.string.panels_align_activity)), c.align) { c.align = it }
                 }

@@ -193,6 +193,9 @@ class ScreensTest {
         wait { tab.setup.limit == 2_000_000L }
         capture()
         panel("compare")
+        // the one of this test: whoever uses the phone may have others
+        ui.onNodeWithTag("compare_with").performClick()
+        ui.onAllNodes(hasText(Lab.state.value.tabs.first { it.id == one }.name) and hasClickAction()).onLast().performClick()
         picture("compare_before")
         ui.onNodeWithTag("compare_go").performClick()
         wait { shows(text(R.string.panels_no_difference)) }
